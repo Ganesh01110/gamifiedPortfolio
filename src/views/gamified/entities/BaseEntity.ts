@@ -97,12 +97,17 @@ export class BaseEntity extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    public getFacingSign(baseFacing: 'left' | 'right' = 'right'): number {
+        const naturalRight = baseFacing === 'right';
+        const facingRight = this.flipX ? !naturalRight : naturalRight;
+        return facingRight ? 1 : -1;
+    }
+
     public updateGif(src: string) {
         if (this.domElement) {
             const img = this.domElement.node as HTMLImageElement;
-            if (img.src !== src) {
-                img.src = src;
-                // Re-enforce physics after texture change might imply size change
+            if (img.getAttribute('src') !== src) {
+                img.setAttribute('src', src);
                 this.refreshBodySize();
             }
         }

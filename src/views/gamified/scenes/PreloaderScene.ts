@@ -122,23 +122,27 @@ export class PreloaderScene extends Phaser.Scene {
         // We load them as simple binary blobs to force the browser to cache them.
         // This ensures they are "ready" when the <img> tags in the DOM need them.
 
-        // 1. Preload all Protagonist assets
+        // 1. Preload & pre-warm browser Image() decode cache for all Protagonist GIFs
         charactersData.forEach(char => {
             if (char.assets) {
                 Object.values(char.assets).forEach(path => {
                     if (typeof path === 'string' && path.endsWith('.gif')) {
                         this.load.binary(path, path);
+                        const img = new Image();
+                        img.src = path;
                     }
                 });
             }
         });
 
-        // 2. Preload all Monster assets
+        // 2. Preload & pre-warm browser Image() decode cache for all Monster GIFs
         monstersData.forEach(m => {
             if (m.assets) {
                 Object.values(m.assets).forEach(path => {
                     if (typeof path === 'string' && path.endsWith('.gif')) {
                         this.load.binary(path, path);
+                        const img = new Image();
+                        img.src = path;
                     }
                 });
             }

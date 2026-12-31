@@ -63,6 +63,7 @@ export class BattleScene extends Phaser.Scene {
     private readonly SPAWN_Y = 300; // Spawn slightly higher to fall onto ground
 
     private ground?: Phaser.GameObjects.Rectangle;
+    private bgImage?: Phaser.GameObjects.Image;
     private bgMusic?: Phaser.Sound.BaseSound;
 
     constructor() {
@@ -91,14 +92,14 @@ export class BattleScene extends Phaser.Scene {
         this.setupControls();
         this.setupUI();
 
-        // Music
-        if (!this.bgMusic) {
+        // Music (respect muted state before playing to avoid 1-frame audio blip)
+        if (!this.bgMusic && this.cache.audio.exists('bg-music')) {
             const isMuted = !!window.localStorage.getItem('game-muted');
             this.bgMusic = this.sound.add('bg-music', { loop: true, volume: 0.5 });
-            this.bgMusic.play();
             if (isMuted) {
-                this.bgMusic.pause();
                 this.sound.mute = true;
+            } else {
+                this.bgMusic.play();
             }
         }
 
@@ -146,9 +147,10 @@ export class BattleScene extends Phaser.Scene {
             textureToUse = `${bgKey}-fallback`;
         }
 
-        const bg = this.add.image(640, 360, textureToUse).setDepth(-1);
-        bg.setDisplaySize(1280, 720);
-        bg.setScrollFactor(0);
+        if (this.bgImage) this.bgImage.destroy();
+        this.bgImage = this.add.image(640, 360, textureToUse).setDepth(-1);
+        this.bgImage.setDisplaySize(1280, 720);
+        this.bgImage.setScrollFactor(0);
 
         // Ground Logic - Unified for all characters
         if (this.ground) this.ground.destroy();
@@ -162,8 +164,8 @@ export class BattleScene extends Phaser.Scene {
         // this.ground = this.add.rectangle(640, this.MASTER_GROUND_Y + (groundHeight / 2), 1280, groundHeight, 0x000000, 0);
         // this.physics.add.existing(this.ground, true); // true = Static body
 
-        ///// CHANGED: Ground rectangle now sits exactly at currentGroundY /////
-        const groundHeight = 20;
+        ///// CHANGED: Thick 200px ground rectangle with top edge exactly at currentGroundY /////
+        const groundHeight = 200;
         this.ground = this.add.rectangle(640, this.currentGroundY + (groundHeight / 2), 1280, groundHeight, 0x00ffff, 0);
         this.physics.add.existing(this.ground, true);
 
@@ -208,28 +210,16 @@ export class BattleScene extends Phaser.Scene {
             });
         }
     }
-    ///// NEW: Helper to fix Monster Hitbox Sync /////
-    private syncEnemyHitbox(enemy: Enemy) {
-        enemy.setOrigin(0.5, 1); // Feet anchor
-        const body = enemy.body as Phaser.Physics.Arcade.Body;
-
-        // This is the fix for Level 2: 
-        // Force the physics body to align with the visual bottom
-        body.updateFromGameObject(); /////
-        this.physics.add.collider(enemy, this.ground!); /////
-    }
-
     private spawnLevel2(monsterId: string) {
         if (this.minionsSpawned >= this.totalMinionsThisLevel) return;
 
-        // const enemy = new Enemy(this, 1100, this.SPAWN_Y, monsterId, this.currentLevel);/
-        ///// CHANGED: Force spawn at currentGroundY /////
-        const enemy = new Enemy(this, 1100, this.currentGroundY, monsterId, this.currentLevel);
-        this.syncEnemyHitbox(enemy); // Apply the fix /////
+        // Spawn safely above currentGroundY so fixedBody lands cleanly on top of the floor
+        const enemy = new Enemy(this, 1100, this.currentGroundY - 60, monsterId, this.currentLevel);
+        enemy.refreshBodySize();
         enemy.on('vanished', () => this.handleEnemyDeath(enemy, 'boss'));
 
         this.enemies?.add(enemy);
-        // this.physics.add.collider(enemy, this.enemyGround!);
+        this.physics.add.collider(enemy, this.ground!);
 
         this.minionsSpawned++;
 
@@ -281,13 +271,11 @@ export class BattleScene extends Phaser.Scene {
             this.player = undefined;
         }
 
-        this.player = new Player(this, 200, this.SPAWN_Y, this.characterId);
-        ///// CHANGED: Force Bottom-Center Origin for Player /////
-        this.player.setOrigin(0.5, 1); /////
+        this.player = new Player(this, 200, this.currentGroundY, this.characterId);
+        this.player.setOrigin(0.5, 1);
+        this.player.refreshBodySize();
         const body = this.player.body as Phaser.Physics.Arcade.Body;
         body.setCollideWorldBounds(true);
-        // Ensure the physics body matches the bottom origin
-        body.setOffset(0, 0); /////
         this.physics.add.collider(this.player, this.ground!);
 
         // Restore controls
@@ -343,8 +331,8 @@ export class BattleScene extends Phaser.Scene {
             .setOrigin(1, 0)
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {
-                this.game.destroy(true);
-                window.location.reload();
+                if (this.bgMusic) this.bgMusic.stop();
+                window.dispatchEvent(new CustomEvent('return-to-selection'));
             });
     }
 
@@ -354,6 +342,10 @@ export class BattleScene extends Phaser.Scene {
         if (this.player) {
             // Broker update call
             this.player.handleInput(time);
+            if (this.player.y > this.currentGroundY) {
+                this.player.y = this.currentGroundY;
+                this.player.setVelocityY(0);
+            }
             this.healthText?.setText(`HP: ${this.player.health}`);
 
             if (this.player.health <= 0) {
@@ -362,10 +354,14 @@ export class BattleScene extends Phaser.Scene {
             }
         }
 
-        // AI Updates
+        // AI Updates + floor-clamp safety net so no enemy ever sinks below currentGroundY
         this.enemies?.children.iterate((child) => {
             const enemy = child as Enemy;
             if (enemy.active && this.player) {
+                if (enemy.y > this.currentGroundY) {
+                    enemy.y = this.currentGroundY;
+                    enemy.setVelocityY(0);
+                }
                 enemy.setTarget(this.player);
                 enemy.updateAI(time);
             }
@@ -445,27 +441,23 @@ export class BattleScene extends Phaser.Scene {
     private checkPlayerAttackHit(type: 1 | 2) {
         if (!this.player) return;
         const damage = type === 1 ? 25 : 50;
-        const range = type === 1 ? 150 : 250;
-        // const yTolerance = 50; // Allow 30-50px difference in Y (height) per drawing
-        ///// CHANGED: Lowered yTolerance because they are now on same ground /////
-        const yTolerance = 80; // Handles height variation of sprites /////
+        const range = type === 1 ? 160 : 250;
+        const yTolerance = 120;
+        const facingRight = this.player.getFacingSign('right') > 0;
 
         this.enemies?.children.iterate((child) => {
             const enemy = child as Enemy;
             if (enemy.active && this.player) {
-                // Check X distance
-                const dx = Math.abs(this.player.x - enemy.x);
-                // Check Y difference (height/ground level diff)
+                const signedDx = enemy.x - this.player.x;
+                const dx = Math.abs(signedDx);
                 const dy = Math.abs(this.player.y - enemy.y);
+                // Allow 35px close-melee overlap, otherwise require facing the enemy
+                const inFront = facingRight ? signedDx >= -35 : signedDx <= 35;
 
-                // Attack hits if within horizontal range AND vertical tolerance
-                // if (dx < range && dy <= yTolerance) {
-                //     enemy.takeDamage(damage);
-                //     this.createHitEffect(enemy.x, enemy.y);
-                // }
-                if (dx < range && dy <= yTolerance) {
+                if (inFront && dx < range && dy <= yTolerance) {
                     enemy.takeDamage(damage);
                     this.createHitEffect(enemy.x, enemy.y - (enemy.height / 2));
+                    this.showDamageNumber(enemy.x, enemy.y - 90, damage, type === 2);
                 }
             }
             return true;
@@ -496,6 +488,25 @@ export class BattleScene extends Phaser.Scene {
             // Count boss kills for Level 2
             this.minionsKilled++;
         }
+    }
+
+    private showDamageNumber(x: number, y: number, amount: number, isHeavy: boolean) {
+        const dmgText = this.add.text(x, y, `-${amount}`, {
+            fontSize: isHeavy ? '30px' : '22px',
+            color: isHeavy ? '#facc15' : '#22d3ee',
+            fontStyle: 'bold',
+            stroke: '#000000',
+            strokeThickness: 4,
+        }).setOrigin(0.5).setDepth(2000);
+
+        this.tweens.add({
+            targets: dmgText,
+            y: y - 45,
+            alpha: 0,
+            duration: 550,
+            ease: 'Power2',
+            onComplete: () => dmgText.destroy(),
+        });
     }
 
     private createHitEffect(x: number, y: number) {

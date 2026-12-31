@@ -55,7 +55,26 @@ export const GameComponent: React.FC<GameComponentProps> = ({
     useEffect(() => {
         let gameInstance: Phaser.Game | null = null;
 
+        const handleOpenProject = (e: Event) => {
+            const project = (e as CustomEvent).detail;
+            setSelectedProject(project);
+        };
+        const handleGameOver = () => {
+            setIsGameOver(true);
+        };
+        const handleReturnToSelection = () => {
+            if (gameRef.current) {
+                gameRef.current.destroy(true);
+                gameRef.current = null;
+            }
+            onReturnToSelection();
+        };
+
         if (typeof window !== 'undefined') {
+            window.addEventListener('open-project-modal', handleOpenProject);
+            window.addEventListener('game-over', handleGameOver);
+            window.addEventListener('return-to-selection', handleReturnToSelection);
+
             // Import Phaser dynamically to avoid SSR issues
             import('phaser').then((Phaser) => {
                 // Prevent duplicate game instances
@@ -81,31 +100,14 @@ export const GameComponent: React.FC<GameComponentProps> = ({
                     // Now start the preloader with the data
                     gameInstance?.scene.start('PreloaderScene', { characterId });
                 });
-
-                // Listen for 'open-project-modal' event from Phaser Scene
-                window.addEventListener('open-project-modal', ((e: CustomEvent) => {
-                    const project = e.detail;
-                    setSelectedProject(project);
-                }) as EventListener);
-
-                // Listen for 'game-over' event from Phaser Scene
-                window.addEventListener('game-over', () => {
-                    setIsGameOver(true);
-                });
-
-                // Listen for 'return-to-selection' from RewardScene
-                window.addEventListener('return-to-selection', () => {
-                    if (gameRef.current) {
-                        gameRef.current.destroy(true);
-                        gameRef.current = null;
-                    }
-                    onReturnToSelection();
-                });
             });
         }
 
         // Cleanup Function
         return () => {
+            window.removeEventListener('open-project-modal', handleOpenProject);
+            window.removeEventListener('game-over', handleGameOver);
+            window.removeEventListener('return-to-selection', handleReturnToSelection);
             if (gameRef.current) {
                 gameRef.current.destroy(true);
                 gameRef.current = null;

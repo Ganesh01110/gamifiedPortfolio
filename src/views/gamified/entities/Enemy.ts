@@ -43,7 +43,7 @@ export class Enemy extends BaseEntity {
         this.id = monsterId;
         this.spawnLevel = level;
         this.type = isBoss ? 'boss' : 'minion';
-        this.setDepth(isBoss ? 10 : 100);
+        this.setDepth(isBoss ? 95 : 100);
 
         this.loadMonsterData(monsterId);
     }
@@ -88,14 +88,16 @@ export class Enemy extends BaseEntity {
                 }
                 this.setAnimation('walk');
             } else if (time > this.lastAttackTime + 2000) {
-                // Prepare Attack
+                // Prepare Attack with visual telegraph
                 this.setVelocityX(0);
                 this.aiState = 'prepare';
                 this.setAnimation('prepare');
+                this.setTint(0xffaa00);
 
                 const prepareDuration = this.monsterData?.timings?.prepareDuration || 1000;
                 this.scene.time.delayedCall(prepareDuration, () => {
                     if (this.active && this.aiState === 'prepare') {
+                        this.clearTint();
                         this.performAttack();
                     }
                 });
@@ -124,26 +126,27 @@ export class Enemy extends BaseEntity {
         // 'special' fallback is handled by setAnimation if needed, or we can add it to the type
 
         // Audio
-        if (this.monsterData?.sounds?.attack) {
-            this.scene.sound.play(`monster-attack-${this.id}`);
+        const atkKey = `monster-attack-${this.id}`;
+        if (this.monsterData?.sounds?.attack && this.scene.cache.audio.exists(atkKey)) {
+            this.scene.sound.play(atkKey);
         }
-        if (isSpecial && this.monsterData?.sounds?.roar) {
-            this.scene.sound.play(`monster-roar-${this.id}`);
+        const roarKey = `monster-roar-${this.id}`;
+        if (isSpecial && this.monsterData?.sounds?.roar && this.scene.cache.audio.exists(roarKey)) {
+            this.scene.sound.play(roarKey);
         }
 
         const timings = this.monsterData?.timings;
         const hitDelay = timings?.hitDelay || 500;
         const duration = timings?.attackDuration || 1000;
 
-        // Hit Logic
+        // Hit Logic (strictly guard against ghost damage after death)
         this.scene.time.delayedCall(hitDelay, () => {
-            if (!this.active || !this.target) return;
+            if (!this.active || !this.target || this.aiState === 'death') return;
 
             const dist = Phaser.Math.Distance.Between(this.x, this.y, this.target.x, this.target.y);
             const range = isSpecial ? 200 : 150;
 
             if (dist < range) {
-                // Deal Damage
                 const dmg = isSpecial ? 20 : this.damage;
                 this.target.takeDamage(dmg);
                 this.scene.cameras.main.shake(100, 0.01);
@@ -162,14 +165,16 @@ export class Enemy extends BaseEntity {
     public takeDamage(amount: number) {
         if (this.aiState === 'death') return;
 
-        this.hp -= amount;
+        this.hp = Math.max(0, this.hp - amount);
         this.setTint(this.aiState === 'defend' ? 0x888888 : 0xff0000);
-        this.scene.time.delayedCall(150, () => this.clearTint());
+        this.scene.time.delayedCall(150, () => {
+            if (this.active) this.clearTint();
+        });
 
-        // Knockback
-        const dir = this.flipX ? 1 : -1;
+        // Knockback strictly AWAY from the player
+        const dir = this.target ? (this.x < this.target.x ? -1 : 1) : (this.flipX ? 1 : -1);
         this.setVelocityX(dir * 200);
-        this.setVelocityY(-200);
+        this.setVelocityY(-180);
 
         if (this.hp <= 0) {
             this.die();
@@ -179,10 +184,12 @@ export class Enemy extends BaseEntity {
     private die() {
         if (this.aiState === 'death') return;
         this.aiState = 'death';
+        this.clearTint();
 
         // Audio
-        if (this.monsterData?.sounds?.death) {
-            this.scene.sound.play(`monster-death-${this.id}`);
+        const deathKey = `monster-death-${this.id}`;
+        if (this.monsterData?.sounds?.death && this.scene.cache.audio.exists(deathKey)) {
+            this.scene.sound.play(deathKey);
         }
 
         this.setVelocity(0, 0);

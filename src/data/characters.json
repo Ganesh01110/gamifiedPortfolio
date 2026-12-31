@@ -30,11 +30,11 @@
             "dodge": 1.0
         },
         "timings": {
-            "attack1Duration": 3000,
-            "attack1HitDelay": 1000,
-            "attack2Duration": 3000,
-            "attack2HitDelay": 1500,
-            "dodgeDuration": 1500,
+            "attack1Duration": 950,
+            "attack1HitDelay": 350,
+            "attack2Duration": 1250,
+            "attack2HitDelay": 550,
+            "dodgeDuration": 550,
             "walkSpeed": 250
         },
         "sounds": {
@@ -75,12 +75,12 @@
             "dodge": 1.0
         },
         "timings": {
-            "attack1Duration": 2500,
-            "attack1HitDelay": 1200,
-            "attack2Duration": 3500,
-            "attack2HitDelay": 1800,
-            "dodgeDuration": 1500,
-            "walkSpeed": 200
+            "attack1Duration": 1050,
+            "attack1HitDelay": 420,
+            "attack2Duration": 1350,
+            "attack2HitDelay": 600,
+            "dodgeDuration": 600,
+            "walkSpeed": 210
         },
         "sounds": {
             "attack": "/assets/sounds/hammer-hit.mp3",
@@ -120,12 +120,12 @@
             "dodge": 1.0
         },
         "timings": {
-            "attack1Duration": 2800,
-            "attack1HitDelay": 900,
-            "attack2Duration": 2800,
-            "attack2HitDelay": 1400,
-            "dodgeDuration": 2000,
-            "walkSpeed": 120
+            "attack1Duration": 1050,
+            "attack1HitDelay": 400,
+            "attack2Duration": 1350,
+            "attack2HitDelay": 580,
+            "dodgeDuration": 600,
+            "walkSpeed": 180
         },
         "sounds": {
             "attack": "/assets/sounds/wizard-staff-attack.mp3",
@@ -165,11 +165,11 @@
             "dodge": 2.0
         },
         "timings": {
-            "attack1Duration": 3000,
-            "attack1HitDelay": 1200,
-            "attack2Duration": 3000,
-            "attack2HitDelay": 1500,
-            "dodgeDuration": 1500,
+            "attack1Duration": 950,
+            "attack1HitDelay": 380,
+            "attack2Duration": 1300,
+            "attack2HitDelay": 550,
+            "dodgeDuration": 550,
             "walkSpeed": 250
         },
         "sounds": {

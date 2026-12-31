@@ -4,9 +4,36 @@ import charactersData from '@/src/data/characters.json';
 
 export class Player extends BaseEntity {
     private isAttacking: boolean = false;
+    private canDodgeCancel: boolean = false;
     private isDodging: boolean = false;
     private lastAttackTime: number = 0;
     private lastDodgeTime: number = 0;
+    private boundMobileJump = () => {
+        if (this.active && this.body?.touching.down) {
+            this.setVelocityY(-500);
+        }
+    };
+    private boundMobileMove = (e: Event) => {
+        const { direction, active } = (e as CustomEvent).detail;
+        this.mobileMoveDir = active ? (direction as 'left' | 'right') : 'none';
+    };
+    private boundMobileAttack = (e: Event) => {
+        if (!this.active || !this.scene) return;
+        const { type } = (e as CustomEvent).detail;
+        const time = this.scene.time.now;
+        if (type === 1 && time > this.lastAttackTime + 450) {
+            this.performAttack(1, time);
+        } else if (type === 2 && time > this.lastAttackTime + 700) {
+            this.performAttack(2, time);
+        }
+    };
+    private boundMobileDodge = () => {
+        if (!this.active || !this.scene) return;
+        const time = this.scene.time.now;
+        if (time > this.lastDodgeTime + 800 && (!this.isAttacking || this.canDodgeCancel)) {
+            this.performDodge(time);
+        }
+    };
 
     // Stats
     public health: number = 100;
@@ -28,41 +55,18 @@ export class Player extends BaseEntity {
     }
 
     private setupMobileControls() {
-        // Mobile jump
-        window.addEventListener('mobile-jump', () => {
-            if (this.body?.touching.down) {
-                this.setVelocityY(-500);
-            }
-        });
+        window.addEventListener('mobile-jump', this.boundMobileJump);
+        window.addEventListener('mobile-move', this.boundMobileMove);
+        window.addEventListener('mobile-attack', this.boundMobileAttack);
+        window.addEventListener('mobile-dodge', this.boundMobileDodge);
+    }
 
-        // Mobile movement
-        window.addEventListener('mobile-move', ((e: CustomEvent) => {
-            const { direction, active } = e.detail;
-            if (active) {
-                this.mobileMoveDir = direction as 'left' | 'right';
-            } else {
-                this.mobileMoveDir = 'none';
-            }
-        }) as EventListener);
-
-        // Mobile attack
-        window.addEventListener('mobile-attack', ((e: CustomEvent) => {
-            const { type } = e.detail;
-            const time = this.scene.time.now;
-            if (type === 1 && time > this.lastAttackTime + 500) {
-                this.performAttack(1, time);
-            } else if (type === 2 && time > this.lastAttackTime + 800) {
-                this.performAttack(2, time);
-            }
-        }) as EventListener);
-
-        // Mobile dodge
-        window.addEventListener('mobile-dodge', () => {
-            const time = this.scene.time.now;
-            if (time > this.lastDodgeTime + 1000) {
-                this.performDodge(time);
-            }
-        });
+    public destroy(fromScene?: boolean) {
+        window.removeEventListener('mobile-jump', this.boundMobileJump);
+        window.removeEventListener('mobile-move', this.boundMobileMove);
+        window.removeEventListener('mobile-attack', this.boundMobileAttack);
+        window.removeEventListener('mobile-dodge', this.boundMobileDodge);
+        super.destroy(fromScene);
     }
 
     private loadCharacterData(id: string) {
@@ -86,7 +90,17 @@ export class Player extends BaseEntity {
     }
 
     public handleInput(time: number) {
-        if (this.isAttacking || !this.cursors || !this.keys) return;
+        if (!this.cursors || !this.keys) return;
+
+        // Allow dodge-cancel after attack hit window
+        if (this.keys.dodge && Phaser.Input.Keyboard.JustDown(this.keys.dodge) && time > this.lastDodgeTime + 800) {
+            if (!this.isAttacking || this.canDodgeCancel) {
+                this.performDodge(time);
+                return;
+            }
+        }
+
+        if (this.isAttacking) return;
 
         // --- Movement ---
         const left = this.cursors.left?.isDown || this.keys.left?.isDown || this.mobileMoveDir === 'left';
@@ -165,60 +179,64 @@ export class Player extends BaseEntity {
     }
 
     private performAttack(type: 1 | 2, time: number) {
+        if (this.isAttacking || this.isDodging) return;
         this.isAttacking = true;
+        this.canDodgeCancel = false;
         this.lastAttackTime = time;
+        this.setVelocityX(0);
 
         const timings = this.character?.timings || {
-            attack1Duration: 1200,
-            attack2Duration: 1200,
+            attack1Duration: 950,
+            attack2Duration: 1250,
             walkSpeed: 250,
-            attack1HitDelay: 400,
-            attack2HitDelay: 600,
-            dodgeDuration: 600
+            attack1HitDelay: 350,
+            attack2HitDelay: 550,
+            dodgeDuration: 550
         };
         const duration = type === 1 ? timings.attack1Duration : timings.attack2Duration;
         const hitDelay = type === 1 ? timings.attack1HitDelay : timings.attack2HitDelay;
 
-        // Debug: Log duration to help user tune characters.json
-        // console.log(`Performing Attack ${type} for ${this.character?.name || 'Unknown'}: Duration ${duration}ms`);
-
         this.setAnimation(type === 1 ? 'atk1' : 'atk2');
 
         // Audio
-        if (this.character?.sounds?.attack) {
-            this.scene.sound.play(`player-attack-${this.character.id}`);
+        const atkKey = `player-attack-${this.character?.id}`;
+        if (this.character?.sounds?.attack && this.scene.cache.audio.exists(atkKey)) {
+            this.scene.sound.play(atkKey);
         }
 
-        // Camera shake
         if (type === 2) {
             this.scene.cameras.main.shake(100, 0.01);
         }
 
-        // Callback for damage deal (handled by scene or event)
         this.scene.time.delayedCall(hitDelay, () => {
             if (!this.active || !this.isAttacking) return;
-            this.emit('attack-hit', type); // Emit event for scene to handle damage
+            this.canDodgeCancel = true;
+            this.emit('attack-hit', type);
         });
 
-        // Reset
         this.scene.time.delayedCall(duration, () => {
+            if (!this.active) return;
             this.isAttacking = false;
-            this.setAnimation('idle');
+            this.canDodgeCancel = false;
+            if (!this.isDodging) this.setAnimation('idle');
         });
     }
 
     private performDodge(time: number) {
+        this.isAttacking = false;
+        this.canDodgeCancel = false;
         this.isDodging = true;
         this.lastDodgeTime = time;
-        const duration = this.character?.timings?.dodgeDuration || 600;
+        const duration = this.character?.timings?.dodgeDuration || 550;
 
         this.setAnimation('dodge');
-        this.setAlpha(0.5); // Visual invulnerability
+        this.setAlpha(0.5);
 
-        const dodgeDir = this.flipX ? -1 : 1;
-        this.setVelocityX(dodgeDir * 600);
+        const dodgeDir = this.getFacingSign(this.character?.facing || 'right');
+        this.setVelocityX(dodgeDir * 550);
 
         this.scene.time.delayedCall(duration, () => {
+            if (!this.active) return;
             this.isDodging = false;
             this.setAlpha(1);
             this.setAnimation('idle');
@@ -226,12 +244,14 @@ export class Player extends BaseEntity {
     }
 
     public takeDamage(amount: number) {
-        if (this.isDodging) return; // Invulnerable
-        this.health -= amount;
+        if (this.isDodging || this.health <= 0) return;
+        this.health = Math.max(0, this.health - amount);
         this.setTint(0xff0000);
-        this.scene.time.delayedCall(200, () => this.clearTint());
+        this.scene.time.delayedCall(200, () => {
+            if (this.active) this.clearTint();
+        });
 
-        if (this.health <= 0) {
+        if (this.health <= 0 && this.scene.cache.audio.exists('player-death')) {
             this.scene.sound.play('player-death');
         }
     }
