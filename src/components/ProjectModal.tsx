@@ -52,6 +52,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         projectId: null,
         index: 0,
     });
+    const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
     useEffect(() => {
         if (project) {
@@ -190,10 +191,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                                                     </div>
                                                 </div>
                                                 {/* Scrollable Screen */}
-                                                <div className="h-[280px] md:h-[360px] device-scroller bg-white">
+                                                <div className="relative h-[280px] md:h-[360px] device-scroller bg-white">
+                                                    {loadedSrc !== snapshots[currentSnapshotIndex].src && (
+                                                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-cyan-400 z-10 gap-2">
+                                                            <div className="w-7 h-7 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
+                                                            <span className="text-[11px] font-mono text-slate-300">Loading UI snapshot...</span>
+                                                        </div>
+                                                    )}
                                                     <img
                                                         src={snapshots[currentSnapshotIndex].src}
                                                         alt={`${project.name} - ${snapshots[currentSnapshotIndex].label}`}
+                                                        decoding="async"
+                                                        onLoad={() => setLoadedSrc(snapshots[currentSnapshotIndex].src)}
+                                                        onError={() => setLoadedSrc(snapshots[currentSnapshotIndex].src)}
                                                         className="w-full h-auto block"
                                                     />
                                                 </div>
@@ -208,10 +218,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                                                 <div className="w-16 h-2.5 rounded-full bg-black border border-gray-800" />
                                             </div>
                                             {/* Scrollable Mobile Viewport */}
-                                            <div className="h-[340px] md:h-[390px] device-scroller bg-white">
+                                            <div className="relative h-[340px] md:h-[390px] device-scroller bg-white">
+                                                {loadedSrc !== snapshots[currentSnapshotIndex].src && (
+                                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-cyan-400 z-10 gap-2">
+                                                        <div className="w-7 h-7 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
+                                                        <span className="text-[11px] font-mono text-slate-300">Loading UI snapshot...</span>
+                                                    </div>
+                                                )}
                                                 <img
                                                     src={snapshots[currentSnapshotIndex].src}
                                                     alt={`${project.name} mobile - ${snapshots[currentSnapshotIndex].label}`}
+                                                    decoding="async"
+                                                    onLoad={() => setLoadedSrc(snapshots[currentSnapshotIndex].src)}
+                                                    onError={() => setLoadedSrc(snapshots[currentSnapshotIndex].src)}
                                                     className="w-full h-auto block"
                                                 />
                                             </div>
@@ -315,20 +334,31 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                                     </div>
                                 </div>
                             ) : images.length > 0 ? (
-                                <AnimatePresence mode="wait">
-                                    {images[currentImageIndex] && (
-                                        <motion.img
-                                            key={currentImageIndex}
-                                            src={images[currentImageIndex]}
-                                            alt={project.name}
-                                            initial={{ opacity: 0, x: 20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: -20 }}
-                                            transition={{ duration: 0.3 }}
-                                            className="w-full h-full object-contain"
-                                        />
+                                <>
+                                    {images[currentImageIndex] && loadedSrc !== images[currentImageIndex] && (
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-cyan-400 z-10 gap-2">
+                                            <div className="w-7 h-7 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
+                                            <span className="text-[11px] font-mono text-slate-300">Loading mockup...</span>
+                                        </div>
                                     )}
-                                </AnimatePresence>
+                                    <AnimatePresence mode="wait">
+                                        {images[currentImageIndex] && (
+                                            <motion.img
+                                                key={currentImageIndex}
+                                                src={images[currentImageIndex]}
+                                                alt={project.name}
+                                                decoding="async"
+                                                onLoad={() => setLoadedSrc(images[currentImageIndex])}
+                                                onError={() => setLoadedSrc(images[currentImageIndex])}
+                                                initial={{ opacity: 0, x: 20 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                exit={{ opacity: 0, x: -20 }}
+                                                transition={{ duration: 0.3 }}
+                                                className="w-full h-full object-contain"
+                                            />
+                                        )}
+                                    </AnimatePresence>
+                                </>
                             ) : (
                                 <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-950 via-cyan-950/40 to-slate-900">
                                     {project.logo && (

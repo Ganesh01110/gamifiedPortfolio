@@ -276,6 +276,15 @@ export const PinnedWireShowcase: React.FC<PinnedWireShowcaseProps> = ({
                     </p>
                 </div>
 
+                {/* Mobile Back-Wire Tiny Paper Notes */}
+                <BackWireNotes
+                    notes={backWireNotes}
+                    scrollYProgress={scrollYProgress}
+                    variant="mobile"
+                    shouldReduceMotion={Boolean(shouldReduceMotion)}
+                    onSelectNote={(note) => setSelectedNote(note)}
+                />
+
                 <div className="relative">
                     <div className={`absolute left-0 right-0 top-3 h-[1.5px] ${theme === 'dark' ? 'bg-white/30' : 'bg-slate-500/40'}`} />
                     <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-2 px-1">

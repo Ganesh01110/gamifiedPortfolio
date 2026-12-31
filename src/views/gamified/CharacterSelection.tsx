@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
+import { useViewStore } from '@/src/store/viewStore';
 import dynamic from 'next/dynamic';
 import { StoryComponent } from './StoryComponent';
 import charactersData from '@/src/data/characters.json';
@@ -37,6 +38,7 @@ interface Character {
 type ViewState = 'selection' | 'story' | 'game';
 
 export const CharacterSelection: React.FC = () => {
+    const { setView } = useViewStore();
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [viewState, setViewState] = useState<ViewState>('selection');
     const characters = charactersData as Character[];
@@ -92,8 +94,17 @@ export const CharacterSelection: React.FC = () => {
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-center mb-8"
+                    className="text-center mb-8 relative"
                 >
+                    <div className="flex justify-start mb-4 md:mb-0 md:absolute md:left-0 md:top-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setView('normal')}
+                        >
+                            ← Professional View
+                        </Button>
+                    </div>
                     <h1 
                         className="text-4xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent"
                         style={{ backgroundImage: themeData.textGradients.primary }}

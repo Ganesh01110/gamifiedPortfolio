@@ -106,6 +106,13 @@ export class RewardScene extends Phaser.Scene {
             }).setOrigin(0.5);
         });
 
+        // Production Highlights Banner
+        this.add.text(640, isMobile ? 545 : 585, 'Live Production Suite: Hospitex · Rotiwala · Vision Humanity · Biswal PathoLab · School ERP', {
+            fontSize: isMobile ? '12px' : '14px',
+            color: '#22d3ee',
+            wordWrap: { width: isMobile ? 580 : 900 },
+        }).setOrigin(0.5);
+
         // Return button - positioned lower on mobile
         const buttonY = isMobile ? 600 : 650;
         const returnButton = this.add.text(640, buttonY, 'Return to Character Selection', {
