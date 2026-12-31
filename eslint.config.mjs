@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "public/**",
     "dist/**",
     "node_modules/**",
+    "reference projects/**",
+    "reference images/**",
     "next-env.d.ts",
     "*.config.js",
     "*.config.mjs",

@@ -34,6 +34,8 @@ export const InteractivePretext: React.FC<{ className?: string }> = ({ className
 
         let animationFrameId: number;
         let particles: Particle[] = [];
+        let isVisible = true;
+        let cachedRect = container.getBoundingClientRect();
 
         const phrases = [
             "// GANESH SAHU • FULL STACK ARCHITECTURE & SYSTEM DESIGN",
@@ -51,7 +53,8 @@ export const InteractivePretext: React.FC<{ className?: string }> = ({ className
         ];
 
         const initParticles = () => {
-            const rect = container.getBoundingClientRect();
+            cachedRect = container.getBoundingClientRect();
+            const rect = cachedRect;
             const dpr = window.devicePixelRatio || 1;
             canvas.width = rect.width * dpr;
             canvas.height = rect.height * dpr;
@@ -97,7 +100,8 @@ export const InteractivePretext: React.FC<{ className?: string }> = ({ className
         };
 
         const handleGlobalMouseMove = (e: MouseEvent) => {
-            const rect = container.getBoundingClientRect();
+            if (!isVisible) return;
+            const rect = cachedRect;
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
 
@@ -114,7 +118,11 @@ export const InteractivePretext: React.FC<{ className?: string }> = ({ className
         };
 
         const render = () => {
-            const rect = container.getBoundingClientRect();
+            if (!isVisible) {
+                animationFrameId = 0;
+                return;
+            }
+            const rect = cachedRect;
             ctx.clearRect(0, 0, rect.width, rect.height);
 
             const mouse = mouseRef.current;
@@ -159,33 +167,41 @@ export const InteractivePretext: React.FC<{ className?: string }> = ({ className
                 p.x += p.vx;
                 p.y += p.vy;
 
-                // Render character
-                ctx.save();
+                // Render character without per-particle save/restore overhead
                 ctx.globalAlpha = p.alpha;
                 ctx.fillStyle = p.alpha > p.baseAlpha + 0.15 ? p.highlightColor : p.color;
-                
-                // Add electric glow when activated
-                if (p.alpha > p.baseAlpha + 0.25) {
-                    ctx.shadowColor = themeData.colors.primary || '#07CEE5';
-                    ctx.shadowBlur = 10;
-                }
-
                 ctx.fillText(p.char, p.x, p.y);
-                ctx.restore();
             }
+            ctx.globalAlpha = 1;
 
             animationFrameId = requestAnimationFrame(render);
         };
 
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                isVisible = entry.isIntersecting;
+                if (isVisible) {
+                    cachedRect = container.getBoundingClientRect();
+                    if (!animationFrameId) render();
+                } else if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = 0;
+                }
+            },
+            { threshold: 0.01 }
+        );
+        observer.observe(container);
+
         initParticles();
         window.addEventListener('resize', handleResize);
-        window.addEventListener('mousemove', handleGlobalMouseMove);
+        window.addEventListener('mousemove', handleGlobalMouseMove, { passive: true });
         render();
 
         return () => {
+            observer.disconnect();
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('mousemove', handleGlobalMouseMove);
-            cancelAnimationFrame(animationFrameId);
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
         };
     }, [theme]);
 

@@ -13,6 +13,7 @@
         "Java Spring Boot",
         "Node.js-Express.js",
         "PHP",
+        "MySQL / MariaDB",
         "TypeScript",
         "Python",
         "SQL & MongoDB",
@@ -31,7 +32,8 @@
         "Cloud Deployment"
     ],
     "others": [
-        "Agentic Development",
+        "AI-Augmented Delivery (Antigravity & Claude)",
+        "Automated E2E QA",
         "System Design",
         "Manual Testing",
         "Scripting",

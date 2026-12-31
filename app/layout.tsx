@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 import { BackgroundMusic } from "@/src/components/BackgroundMusic";
+import { VisitTracker } from "@/src/components/VisitTracker";
 
 export const viewport: Viewport = {
   themeColor: "#06b6d4",
@@ -56,6 +57,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <BackgroundMusic />
+        <VisitTracker />
         {children}
       </body>
     </html>

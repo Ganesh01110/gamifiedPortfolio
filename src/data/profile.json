@@ -1,8 +1,8 @@
 {
     "name": "Ganesh Sahu",
     "title": "Full Stack Developer",
-    "bio": "Passionate Full Stack Developer with expertise in modern web technologies, system design, and agentic development. Experienced in building scalable applications from frontend to backend, with a strong focus on clean code and best practices.",
-    "tagline": "Transforming ideas into reality through code",
+    "bio": "Full Stack Developer with 1+ year of production delivery and a 6-month internship at TechXPT (formerly Taksh Software). Specialized in shipping end-to-end systems in PHP/MySQL, Next.js/React, and Node.js—combining clean UI/UX, relational database architecture, and automated E2E QA with AI-augmented engineering (Antigravity & Claude) for rapid, reliable delivery.",
+    "tagline": "Shipping production-grade web & enterprise systems fast",
     "education": [
         {
             "institution": "Aurora's PG College",
@@ -19,17 +19,40 @@
         "Email": "ganeshsahu0108@gmail.com",
         "whatsapp": "+91 8658040407",
         "github": "https://github.com/ganesh01110",
-        "linkedin": "https://www.linkedin.com/in/ganesh-sahu-59a00b223",
-        "twitter": "https://twitter.com/yourusername"
+        "linkedin": "https://www.linkedin.com/in/ganesh-sahu-59a00b223"
     },
     "experience": [
         {
-            "company": "Taksh software",
-            "role": "Full Stack Developer Intern",
-            "description": "Led the implementation of a Hospital Management System that streamlined patient, doctor, and appointment management. Implemented secure authentication, RESTful APIs, and real-time notifications with websockets while handlening close_wait stacks in server. Also implemented automation scripts to resolve the issue.",
+            "company": "TechXPT (formerly Taksh Software)",
+            "role": "Full Stack Developer",
+            "description": "Delivering end-to-end PHP/MySQL and Next.js production platforms across Healthcare (Hospitex HMS), Hospitality (Rotiwala POS, Hotel & PG PMS), Education (School ERP with 525-check Automated QA), NGO (Vision Humanity 83.2% optimization), and Diagnostics (Biswal PathoLab) using AI-augmented engineering (Antigravity & Claude).",
+            "duration": "05/2025 – Present",
+            "project": {
+                "name": "TechXPT Multi-Vertical SaaS & Client Systems",
+                "techStack": [
+                    "PHP 7.4/8.x",
+                    "MySQL / MariaDB",
+                    "Next.js",
+                    "React",
+                    "Bootstrap 5",
+                    "PWA",
+                    "Automated E2E QA"
+                ],
+                "description": "Architected and shipped production-grade SaaS and client applications from scratch—covering database schema design, backend APIs, UI/UX, PDF/thermal print engines, and automated browser QA—with live deployments at techxpt.com and client domains.",
+                "problem": "Small and mid-sized enterprises needed fast, affordable, and reliable end-to-end management systems tailored to real-world Indian workflows."
+            },
+            "github": "https://github.com/Ganesh01110",
+            "image": "/projects/hospitalmanagement.jpg",
+            "image1": "/projects/hospitalmanagement.jpg",
+            "demo": "https://techxpt.com"
+        },
+        {
+            "company": "Taksh Software (now TechXPT)",
+            "role": "Full Stack Developer Intern (6 Months)",
+            "description": "Led the implementation of a Hospital Management System that streamlined patient, doctor, and appointment management. Implemented secure authentication, RESTful APIs, and real-time notifications with WebSockets while resolving CLOSE_WAIT socket leaks and implementing automation scripts.",
             "duration": "11/2024 – 05/2025",
             "project": {
-                "name": "Hospital Management System",
+                "name": "Hospital Management System (Node/React)",
                 "techStack": [
                     "React",
                     "Redux",
@@ -47,27 +70,12 @@
             "image": "/projects/hospitalmanagement.jpg",
             "image1": "/projects/hospitalmanagement.jpg",
             "demo": "https://www.linkedin.com/posts/ganesh-sahu-59a00b223_node-frontend-backend-activity-7369750031064608771-WSoz?utm_source=share&utm_medium=member_desktop&rcm=ACoAADgQfYYBbU_VZi93TdyoBiRMzBIH-1seu-8"
-        },
-        {
-            "company": "Taksh software",
-            "role": "full stack dev intern (Project Phase)",
-            "description": "Focused on creating innovative solutions using modern tech stacks.",
-            "duration": "Previous",
-            "project": {
-                "name": "Cloud Integration System",
-                "techStack": [
-                    "Next.js",
-                    "Azure",
-                    "PostgreSQL"
-                ],
-                "description": "Implemented complex cloud integration patterns to ensure high availability and seamless data flow across distributed systems.",
-                "problem": "Synchronizing real-time data across multiple cloud providers with minimal latency."
-            },
-            "github": "https://github.com/talk2taksh/hms.git",
-            "image": "/projects/hospitalmanagement.jpg"
         }
     ],
     "resumeLink": "/assets/ganeshsahuresume291225.pdf",
     "profileImage": "/assets/the sage.jpg",
+    "achievements": [
+        "UGC NET Qualified — Demonstrated strong computer science fundamentals, algorithms, and system design mastery."
+    ],
     "TotalExperience": "1"
 }

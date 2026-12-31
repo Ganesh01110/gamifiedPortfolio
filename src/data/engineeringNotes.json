@@ -1,0 +1,38 @@
+[
+  {
+    "id": "note-1",
+    "tag": "BUSINESS FIRST",
+    "sentence": "Understanding real-world business problems and solving them end-to-end.",
+    "detail": "Before writing code, I map out the actual operational bottlenecks—like kitchen KOT delays, hospital bed pricing leaks, or pathology modal fatigue—and build workflows that directly save staff time and prevent revenue loss."
+  },
+  {
+    "id": "note-2",
+    "tag": "AI-AUGMENTED",
+    "sentence": "Fast product development & iteration using Antigravity & Claude agents.",
+    "detail": "I use Antigravity and Claude as structured engineering multipliers for schema design, multi-role scaffolding, and automated test generation—delivering full-stack PHP/MySQL and Next.js platforms at agency speed without sacrificing code quality."
+  },
+  {
+    "id": "note-3",
+    "tag": "ARCHITECTURE",
+    "sentence": "Granular settings control, dynamic theme engines & multi-format print systems.",
+    "detail": "Across Hospitex, Rotiwala, and School ERP, administrators can customize logos, CSS variable themes, and calibrated print layouts (A4, A5, 4\"/3\"/2\" Thermal) directly from Settings without touching code."
+  },
+  {
+    "id": "note-4",
+    "tag": "QUALITY",
+    "sentence": "Automated E2E QA suites (525/525 checks) with sandbox rollback before launch.",
+    "detail": "In EduManage Pro (School ERP), I built a 14-suite browser E2E QA Studio that executes 525 real-DOM checks across admissions, fees, exams, and printing with reverse-FK sandbox auto-clean."
+  },
+  {
+    "id": "note-5",
+    "tag": "PERFORMANCE",
+    "sentence": "Slashing production server bloat by 83.2% with zero-dependency engineering.",
+    "detail": "For Vision Humanity NGO, I reduced total disk footprint from 104.5 MB (27,150 files) down to 17.59 MB (180 files) by replacing the 70.35 MB Google SDK with a native PHP cURL OAuth2 client."
+  },
+  {
+    "id": "note-6",
+    "tag": "RELIABILITY",
+    "sentence": "Clean relational MySQL/PostgreSQL schemas & zero-downtime migrations.",
+    "detail": "Engineered 106 base tables + 52 compatibility views + 226 secondary indexes in Hospitex HMS, alongside parameterized prepared statements and idempotent SQL migrations across all production apps."
+  }
+]

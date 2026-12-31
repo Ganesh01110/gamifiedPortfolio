@@ -1,15 +1,20 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { Button } from '@/src/components/Button';
 import { useViewStore } from '@/src/store/viewStore';
 import profileData from '@/src/data/profile.json';
 import themeData from '@/src/data/theme.json';
 import projectsData from '@/src/data/projects.json';
+import productionProjectsData from '@/src/data/productionProjects.json';
+import engineeringNotesData from '@/src/data/engineeringNotes.json';
+import educationData from '@/src/data/education.json';
 import skillsData from '@/src/data/skills.json';
 import { ProjectModal } from '@/src/components/ProjectModal';
-import { ArrowUpRight } from 'lucide-react';
+import { EducationModal } from '@/src/components/EducationModal';
+import { PinnedWireShowcase, type PinnedProjectItem } from '@/src/components/PinnedWireShowcase';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { useThemeStore } from '@/src/store/themeStore';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
@@ -17,6 +22,11 @@ import { IDCard } from '@/src/components/IDCard';
 import { InteractivePretext } from '@/src/components/InteractivePretext';
 import { Chatbot } from '@/src/components/Chatbot';
 import { sendEmail } from '@/src/actions/sendEmail';
+
+interface SnapshotItem {
+    label: string;
+    src: string;
+}
 
 interface Project {
     id: string;
@@ -30,10 +40,17 @@ interface Project {
     demo?: string;
     github?: string;
     images?: string[];
+    snapshots?: SnapshotItem[];
+    logo?: string;
     liveLink: string;
     repoLink: string;
     company?: string;
     role?: string;
+    statusBadge?: string;
+    clientOrDomain?: string;
+    metrics?: string;
+    highlights?: string[];
+    builtWithAI?: boolean;
 }
 
 export const ProfessionalView: React.FC = () => {
@@ -47,17 +64,26 @@ export const ProfessionalView: React.FC = () => {
     };
 
     const [selectedProject, setSelectedProject] = React.useState<Project | null>(null);
-    const [mousePos, setMousePos] = React.useState({ x: 0, y: 0 });
+    const [isEducationOpen, setIsEducationOpen] = React.useState(false);
+    const [activeMetric, setActiveMetric] = React.useState<(typeof productionProjectsData.deliveryProfile.metricsStrip)[number] | null>(null);
     const [cursorVariant, setCursorVariant] = React.useState<'default' | 'text' | 'button' | 'card' | 'header'>('default');
     const [activeSection, setActiveSection] = React.useState('hero');
 
+    const mouseX = useMotionValue(-100);
+    const mouseY = useMotionValue(-100);
+    const ringX = useSpring(mouseX, { stiffness: 300, damping: 26, mass: 0.35 });
+    const ringY = useSpring(mouseY, { stiffness: 300, damping: 26, mass: 0.35 });
+
+    const professionalProjects = productionProjectsData.professionalProjects as Project[];
+
     React.useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
-            setMousePos({ x: e.clientX, y: e.clientY });
+            mouseX.set(e.clientX);
+            mouseY.set(e.clientY);
         };
-        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
         return () => window.removeEventListener('mousemove', handleMouseMove);
-    }, []);
+    }, [mouseX, mouseY]);
 
     React.useEffect(() => {
         const observer = new IntersectionObserver((entries) => {
@@ -66,9 +92,9 @@ export const ProfessionalView: React.FC = () => {
                     setActiveSection(entry.target.id || 'hero');
                 }
             });
-        }, { threshold: 0.5 });
+        }, { threshold: 0.15 });
 
-        const sections = ['hero', 'about', 'skills', 'projects', 'contact'];
+        const sections = ['hero', 'about', 'client-work', 'skills', 'projects', 'contact'];
         sections.forEach(id => {
             const el = document.getElementById(id);
             if (el) observer.observe(el);
@@ -77,47 +103,12 @@ export const ProfessionalView: React.FC = () => {
         return () => observer.disconnect();
     }, []);
 
-    const cursorvariants = {
-        default: {
-            height: 32,
-            width: 32,
-            x: mousePos.x - 16,
-            y: mousePos.y - 16,
-            backgroundColor: "transparent",
-            mixBlendMode: "normal" as const
-        },
-        text: {
-            height: 64,
-            width: 64,
-            x: mousePos.x - 32,
-            y: mousePos.y - 32,
-            backgroundColor: "white",
-            mixBlendMode: "difference" as const
-        },
-        button: {
-            height: 80,
-            width: 80,
-            x: mousePos.x - 40,
-            y: mousePos.y - 40,
-            backgroundColor: "cyan",
-            mixBlendMode: "difference" as const
-        },
-        card: {
-            height: 120,
-            width: 120,
-            x: mousePos.x - 60,
-            y: mousePos.y - 60,
-            backgroundColor: "white",
-            mixBlendMode: "difference" as const
-        },
-        header: {
-            height: 100,
-            width: 100,
-            x: mousePos.x - 50,
-            y: mousePos.y - 50,
-            backgroundColor: "white",
-            mixBlendMode: "difference" as const
-        }
+    const cursorVariants = {
+        default: { height: 32, width: 32, backgroundColor: 'transparent', mixBlendMode: 'normal' as const },
+        text: { height: 64, width: 64, backgroundColor: 'white', mixBlendMode: 'difference' as const },
+        button: { height: 80, width: 80, backgroundColor: 'cyan', mixBlendMode: 'difference' as const },
+        card: { height: 96, width: 96, backgroundColor: 'white', mixBlendMode: 'difference' as const },
+        header: { height: 88, width: 88, backgroundColor: 'white', mixBlendMode: 'difference' as const },
     };
 
     const textEnter = () => setCursorVariant('text');
@@ -142,25 +133,21 @@ export const ProfessionalView: React.FC = () => {
 
     return (
         <>
-            {/* Cursor Trail */}
+            {/* Original Enlarging Color-Inversion Cursor Trail (zero-rerender motion values) */}
             <motion.div
-                className={`fixed top-0 left-0 rounded-full border pointer-events-none z-[9999] mix-blend-difference ${theme === 'dark' ? 'border-white' : 'border-black'}`}
-                animate={cursorVariant === 'default' ? cursorvariants.default : cursorvariants[cursorVariant]}
+                className={`hidden md:block fixed top-0 left-0 rounded-full border pointer-events-none z-[9999] ${theme === 'dark' ? 'border-white' : 'border-black'}`}
+                style={{ x: ringX, y: ringY, translateX: '-50%', translateY: '-50%' }}
+                animate={cursorVariants[cursorVariant]}
                 transition={{ type: 'spring', damping: 25, stiffness: 250, mass: 0.5 }}
             />
             <motion.div
-                className={`fixed top-0 left-0 w-3 h-3 rounded-full pointer-events-none z-[9999] mix-blend-difference ${theme === 'dark' ? 'bg-cyan-500' : 'bg-cyan-600'}`}
-                animate={{
-                    x: mousePos.x - 1.5,
-                    y: mousePos.y - 1.5,
-                }}
-                transition={{ type: 'spring', damping: 30, stiffness: 450, mass: 0.2 }}
+                className={`hidden md:block fixed top-0 left-0 w-3 h-3 rounded-full pointer-events-none z-[9999] mix-blend-difference ${theme === 'dark' ? 'bg-cyan-500' : 'bg-cyan-600'}`}
+                style={{ x: mouseX, y: mouseY, translateX: '-50%', translateY: '-50%' }}
             />
 
             <div
-                style={{ zoom: '80%' }}
                 className={`
-                    min-h-[125vh] transition-colors duration-500 overflow-x-hidden professional-view selection:bg-cyan-500/30
+                    min-h-screen transition-colors duration-500 overflow-x-clip professional-view selection:bg-cyan-500/30
                     ${theme === 'dark' ? 'bg-black text-white' : 'bg-[#f8f9fa] text-[#1a1a1a]'}
                 `}
             >
@@ -204,8 +191,8 @@ export const ProfessionalView: React.FC = () => {
                 </nav>
 
                 {/* Side Navigation Dots */}
-                <div className="fixed right-8 top-1/2 -translate-y-1/2 z-[100] hidden lg:flex flex-col gap-6">
-                    {['hero', 'about', 'skills', 'projects', 'contact'].map((section) => (
+                <div className="fixed right-8 top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col gap-6">
+                    {['hero', 'about', 'client-work', 'skills', 'projects', 'contact'].map((section) => (
                         <div key={section} className="relative group flex items-center justify-end">
                             <span className={`
                                     absolute right-8 px-2 py-1 rounded border text-[10px] 
@@ -328,9 +315,9 @@ export const ProfessionalView: React.FC = () => {
                     className={`py-24 transition-colors duration-500 ${theme === 'dark' ? 'bg-gray-900/30' : 'bg-gray-200'}`}
                 >
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="grid grid-cols-1 lg:grid-cols-10 gap-x-12 gap-y-16 items-start">
+                        <div className="grid grid-cols-1 lg:grid-cols-10 gap-x-12 gap-y-16 items-stretch">
                             {/* About Column */}
-                            <div className="lg:col-span-7">
+                            <div className="lg:col-span-7 flex flex-col">
                                 <h2
                                     onMouseEnter={textEnter}
                                     onMouseLeave={textLeave}
@@ -341,24 +328,76 @@ export const ProfessionalView: React.FC = () => {
                                 <motion.div
                                     initial="initial"
                                     whileInView="animate"
-                                    viewport={{ once: true }}
+                                    viewport={{ once: true, amount: 0.08 }}
                                     variants={fadeInUp}
                                     onMouseEnter={cardEnter}
                                     onMouseLeave={cardLeave}
-                                    className={`border p-8 rounded-3xl backdrop-blur-sm min-h-[400px] flex flex-col justify-center transition-colors duration-500 ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}
+                                    className={`flex-1 border p-8 rounded-3xl backdrop-blur-sm min-h-[420px] flex flex-col justify-between gap-6 transition-colors duration-500 ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}
                                 >
-                                    <p
-                                        onMouseEnter={textEnter}
-                                        onMouseLeave={textLeave}
-                                        className={`text-xl leading-relaxed transition-colors duration-500 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}
-                                    >
-                                        {profileData.bio}
-                                    </p>
+                                    <div className="space-y-4">
+                                        <p
+                                            onMouseEnter={textEnter}
+                                            onMouseLeave={textLeave}
+                                            className={`text-sm md:text-base leading-relaxed transition-colors duration-500 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}
+                                        >
+                                            {profileData.bio}
+                                        </p>
+                                        <ul className={`space-y-2 text-xs md:text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                                            <li>• <strong className={theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}>Core Stack:</strong> PHP 7.4/8.x, MySQL/MariaDB, Next.js, React, TypeScript &amp; Node.js.</li>
+                                            <li>• <strong className={theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}>End-to-End Ownership:</strong> Relational DBs, UI/UX, dynamic print/theme engines &amp; automated E2E QA.</li>
+                                            <li>• <strong className={theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}>AI-Augmented Rapid Delivery:</strong> Leverages Antigravity &amp; Claude to ship tested production systems fast.</li>
+                                        </ul>
+                                    </div>
+                                    <div className="space-y-3 pt-4 border-t border-gray-800/40">
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                            {productionProjectsData.deliveryProfile.metricsStrip.map((item) => {
+                                                const isSelected = activeMetric?.label === item.label;
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        key={item.label}
+                                                        onClick={() => setActiveMetric(isSelected ? null : item)}
+                                                        className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                                                            isSelected
+                                                                ? 'border-cyan-500 bg-cyan-500/10'
+                                                                : theme === 'dark'
+                                                                    ? 'bg-gray-900/60 border-gray-800 hover:border-cyan-500/40'
+                                                                    : 'bg-gray-50 border-gray-200 hover:border-cyan-500/40'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center justify-between gap-1">
+                                                            <span className="text-[10px] uppercase tracking-wider text-gray-500">{item.label}</span>
+                                                            <ArrowUpRight size={11} className="text-cyan-400 shrink-0" />
+                                                        </div>
+                                                        <div className="text-xs md:text-sm font-bold text-cyan-400 mt-0.5">{item.value}</div>
+                                                        <div className="text-[11px] text-gray-500 mt-1 leading-snug">{item.detail}</div>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                        {activeMetric && (
+                                            <div className={`p-3.5 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${theme === 'dark' ? 'bg-gray-900/90 border-cyan-500/30 text-gray-300' : 'bg-cyan-50/70 border-cyan-500/30 text-gray-700'}`}>
+                                                <p className="leading-relaxed">
+                                                    <strong className="text-cyan-400">{activeMetric.value}:</strong> {activeMetric.whyMentioned}
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const id = (activeMetric.targetSection || '#client-work').replace('#', '');
+                                                        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+                                                    }}
+                                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-500 text-white font-medium shrink-0 hover:bg-cyan-400 transition-colors"
+                                                >
+                                                    Explore <ArrowUpRight size={12} />
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </motion.div>
                             </div>
 
                             {/* Experience Column */}
-                            <div className="lg:col-span-3">
+                            <div className="lg:col-span-3 flex flex-col">
                                 <h2
                                     onMouseEnter={textEnter}
                                     onMouseLeave={textLeave}
@@ -369,13 +408,13 @@ export const ProfessionalView: React.FC = () => {
                                 <motion.div
                                     initial="initial"
                                     whileInView="animate"
-                                    viewport={{ once: true }}
+                                    viewport={{ once: true, amount: 0.08 }}
                                     variants={fadeInUp}
                                     onMouseEnter={cardEnter}
                                     onMouseLeave={cardLeave}
-                                    className={`border p-8 rounded-3xl backdrop-blur-sm min-h-[400px] flex flex-col relative transition-colors duration-500 ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}
+                                    className={`flex-1 border p-8 rounded-3xl backdrop-blur-sm min-h-[420px] flex flex-col relative transition-colors duration-500 ${theme === 'dark' ? 'bg-black/40 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}
                                 >
-                                    <div className="space-y-8 flex-grow">
+                                    <div className="space-y-6 flex-grow">
                                         {profileData.experience?.map((exp, idx) => (
                                             <div
                                                 key={idx}
@@ -393,11 +432,27 @@ export const ProfessionalView: React.FC = () => {
                                             >
                                                 <div className={`absolute left-0 top-2 w-2 h-2 rounded-full border transition-colors ${theme === 'dark' ? 'border-gray-400 group-hover:border-cyan-500' : 'border-gray-500 group-hover:border-cyan-600'}`} />
                                                 <div className="flex justify-between items-start">
-                                                    <div className="pr-4">
-                                                        <h3 className={`text-lg font-bold transition-colors leading-tight ${theme === 'dark' ? 'text-white group-hover:text-cyan-400' : 'text-gray-900 group-hover:text-cyan-600'}`}>
-                                                            {exp.company} <br />
-                                                            <span className={`text-[10px] font-normal uppercase tracking-widest ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>({exp.role})</span>
+                                                    <div className="pr-3">
+                                                        <h3 className={`text-sm md:text-base font-bold transition-colors leading-snug ${theme === 'dark' ? 'text-white group-hover:text-cyan-400' : 'text-gray-900 group-hover:text-cyan-600'}`}>
+                                                            {exp.company}
                                                         </h3>
+                                                        <p className={`text-[11px] font-medium mt-0.5 ${theme === 'dark' ? 'text-cyan-400/90' : 'text-cyan-700'}`}>
+                                                            {exp.role}
+                                                        </p>
+                                                        <p className={`text-[10px] uppercase tracking-wider mt-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                                                            {exp.duration}
+                                                        </p>
+                                                        {exp.demo && exp.demo.includes('techxpt.com') && (
+                                                            <a
+                                                                href={exp.demo}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:underline mt-1"
+                                                            >
+                                                                techxpt.com <ExternalLink size={10} />
+                                                            </a>
+                                                        )}
                                                     </div>
                                                     <div className={`p-1.5 rounded-full border transition-all duration-300 transform group-hover:rotate-12 ${theme === 'dark' ? 'border-gray-800 group-hover:border-cyan-500 group-hover:bg-cyan-500/10' : 'border-gray-200 group-hover:border-cyan-600 group-hover:bg-cyan-600/5'}`}>
                                                         <ArrowUpRight className={`w-4 h-4 transition-colors ${theme === 'dark' ? 'text-gray-400 group-hover:text-cyan-400' : 'text-gray-500 group-hover:text-cyan-600'}`} />
@@ -407,9 +462,30 @@ export const ProfessionalView: React.FC = () => {
                                         ))}
                                     </div>
 
-                                    <div className={`mt-8 pt-6 border-t transition-colors ${theme === 'dark' ? 'border-gray-800/50' : 'border-gray-200'}`}>
+                                    {/* Qualification Point & Education Modal Trigger */}
+                                    <div className={`mt-6 pt-4 border-t space-y-3 transition-colors ${theme === 'dark' ? 'border-gray-800/60' : 'border-gray-200'}`}>
+                                        <p className={`text-xs leading-relaxed ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                            • <strong className="text-cyan-400">UGC NET Qualified (2025 Winter):</strong> Nationally recognized qualification validating core Computer Science &amp; System Design proficiency.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsEducationOpen(true)}
+                                            onMouseEnter={buttonEnter}
+                                            onMouseLeave={buttonLeave}
+                                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold transition-all group ${
+                                                theme === 'dark'
+                                                    ? 'bg-gray-900/70 border-gray-800 text-cyan-400 hover:border-cyan-500/50'
+                                                    : 'bg-gray-50 border-gray-200 text-cyan-700 hover:border-cyan-500/50'
+                                            }`}
+                                        >
+                                            <span>Education (10th → MCA · UGC NET)</span>
+                                            <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                        </button>
+                                    </div>
+
+                                    <div className={`mt-4 pt-4 border-t transition-colors ${theme === 'dark' ? 'border-gray-800/50' : 'border-gray-200'}`}>
                                         <p className={`text-[10px] text-center uppercase tracking-widest font-medium transition-colors ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-                                            Click to view details
+                                            Click any role to view details
                                         </p>
                                     </div>
                                 </motion.div>
@@ -418,8 +494,24 @@ export const ProfessionalView: React.FC = () => {
                     </div>
                 </section>
 
+                {/* Professional & Client Work Section (Scroll-Driven Torn-Paper Wire) */}
+                <PinnedWireShowcase
+                    items={professionalProjects as PinnedProjectItem[]}
+                    backWireNotes={engineeringNotesData}
+                    eyebrow="PRODUCTION · REAL-WORLD DEPLOYMENTS"
+                    title="Professional Client Work"
+                    subtitle="End-to-end PHP/MySQL platforms built with TechXPT (formerly Taksh Software). Scroll to slide the pinned notes along the wire, hover to tilt, click to inspect Laptop/Mobile UI snapshots, or use the slanted arrow to visit each live domain."
+                    companyUrl={productionProjectsData.deliveryProfile.companyUrl}
+                    companyLabel="techxpt.com"
+                    totalSystemsCount={10}
+                    theme={theme}
+                    onSelectItem={(item) => setSelectedProject(item)}
+                    onCardEnter={cardEnter}
+                    onCardLeave={cardLeave}
+                />
+
                 {/* Skills Section */}
-                <section id="skills" className="py-20">
+                <section id="skills" className="pt-28 pb-20">
                     <div className="max-w-7xl mx-auto px-4">
                         <h2 className="text-6xl font-bold mb-12 text-center">Technical Arsenal</h2>
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -430,7 +522,7 @@ export const ProfessionalView: React.FC = () => {
                                         key={category}
                                         initial="initial"
                                         whileInView="animate"
-                                        viewport={{ once: true }}
+                                        viewport={{ once: true, amount: 0.08 }}
                                         variants={fadeInUp}
                                         onMouseEnter={headerEnter}
                                         onMouseLeave={headerLeave}
@@ -485,7 +577,7 @@ export const ProfessionalView: React.FC = () => {
                                     key={project.id}
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
+                                    viewport={{ once: true, amount: 0.08 }}
                                     transition={{ delay: index * 0.1 }}
                                     onClick={() => setSelectedProject(project)}
                                     onMouseEnter={cardEnter}
@@ -553,7 +645,7 @@ export const ProfessionalView: React.FC = () => {
                         <motion.div
                             initial="initial"
                             whileInView="animate"
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.08 }}
                             variants={fadeInUp}
                             onMouseEnter={textEnter}
                             onMouseLeave={textLeave}
@@ -570,7 +662,7 @@ export const ProfessionalView: React.FC = () => {
                             <motion.div
                                 initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
+                                viewport={{ once: true, amount: 0.08 }}
                                 transition={{ delay: 0.2 }}
                             >
                                 <h3 className="text-xl font-semibold mb-6 text-cyan-400">Connect with me</h3>
@@ -580,14 +672,13 @@ export const ProfessionalView: React.FC = () => {
                                         if (platform.toLowerCase() === 'email') {
                                             href = `mailto:${link}`;
                                         } else if (platform.toLowerCase() === 'whatsapp') {
-                                            // Handle phone/whatsapp link with tel: protocol as requested
-                                            href = `tel:${link.replace(/\s+/g, '')}`;
+                                            href = `https://wa.me/${link.replace(/[^0-9]/g, '')}`;
                                         }
                                         return (
                                             <a
                                                 key={platform}
                                                 href={href}
-                                                target={platform.toLowerCase() === 'github' || platform.toLowerCase() === 'linkedin' || platform.toLowerCase() === 'twitter' ? "_blank" : undefined}
+                                                target={platform.toLowerCase() !== 'email' ? "_blank" : undefined}
                                                 rel="noopener noreferrer"
                                                 className={`flex items-center gap-4 transition-colors group ${theme === 'dark' ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-black'}`}
                                             >
@@ -611,7 +702,7 @@ export const ProfessionalView: React.FC = () => {
                             <motion.div
                                 initial={{ opacity: 0, x: 20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
+                                viewport={{ once: true, amount: 0.08 }}
                                 transition={{ delay: 0.4 }}
                                 onMouseEnter={cardEnter}
                                 onMouseLeave={cardLeave}
@@ -629,7 +720,7 @@ export const ProfessionalView: React.FC = () => {
                         <motion.p
                             initial={{ opacity: 0 }}
                             whileInView={{ opacity: 1 }}
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.08 }}
                             transition={{ delay: 0.6 }}
                             className={`text-sm text-center mt-20 transition-colors ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}
                         >
@@ -642,6 +733,13 @@ export const ProfessionalView: React.FC = () => {
                 <ProjectModal
                     project={selectedProject}
                     onClose={() => setSelectedProject(null)}
+                />
+
+                {/* Education Modal */}
+                <EducationModal
+                    isOpen={isEducationOpen}
+                    onClose={() => setIsEducationOpen(false)}
+                    items={educationData}
                 />
 
                 {/* Floating Action Button for Mobile */}
@@ -685,7 +783,11 @@ function ContactForm({
         setStatus({ type: null, message: '' });
 
         const formData = new FormData(event.currentTarget);
-        console.log('[ContactForm] Fields:', Object.fromEntries(formData.entries()));
+        if (formData.get('website')) {
+            setIsSubmitting(false);
+            setStatus({ type: 'success', message: 'Thank you for reaching out!' });
+            return;
+        }
 
         const result = await sendEmail(null, formData);
         console.log('[ContactForm] Server response received:', result);
@@ -707,6 +809,7 @@ function ContactForm({
 
     return (
         <form className="space-y-4" onSubmit={handleSubmit}>
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             <div>
                 <label htmlFor="name" className={`block text-sm font-medium mb-1 transition-colors ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Name</label>
                 <input

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import profileData from '@/src/data/profile.json';
 import projectsData from '@/src/data/projects.json';
+import productionProjectsData from '@/src/data/productionProjects.json';
+import educationData from '@/src/data/education.json';
 import skillsData from '@/src/data/skills.json';
 
 // Intelligent grounded response engine for 100% reliable responses
@@ -16,20 +18,55 @@ function getLocalGroundedResponse(prompt: string): string {
         return "I am Ganesh Sahu's Portfolio Assistant. I can only assist you with questions regarding Ganesh's background, technical skills, projects, experience, and contact information. Feel free to ask about his work!";
     }
 
-    // 1. Hospital Management System (HMS)
-    if (q.includes('hms') || q.includes('hospital')) {
-        const exp = profileData.experience[0];
-        const hms = exp.project;
-        return `🏥 **Hospital Management System (HMS)**\n\n` +
-            `• **Overview**: Developed at ${exp.company} (${exp.duration}) by Ganesh as ${exp.role}.\n` +
+    // 1. Hospital Management System (Hospitex HMS)
+    if (q.includes('hms') || q.includes('hospital') || q.includes('hospitex')) {
+        const hospitex = productionProjectsData.professionalProjects.find(p => p.id === 'prod-hospitex');
+        const exp = profileData.experience[1] || profileData.experience[0];
+        return `🏥 **Hospitex HMS (Enterprise Healthcare Platform)**\n\n` +
+            `• **Live SaaS**: ${hospitex?.liveLink || 'https://hospitex.techxpt.in'}\n` +
+            `• **Scale**: 106 DB Tables, 52 Compatibility Views, 226 Indexes across 7+ Role Portals (Admin, Doctor, Receptionist, Nurse eMAR, Lab, Radiologist, Pharmacy).\n` +
             `• **Key Features**:\n` +
-            `  - Role-based access control for doctors, receptionists, and patients.\n` +
-            `  - Real-time WebSocket notifications and live scheduling.\n` +
-            `  - Financial billing tracking and record management.\n` +
-            `  - **Performance Engineering**: Resolved critical server \`CLOSE_WAIT\` socket leak bottlenecks and implemented automated recovery scripts.\n` +
-            `• **Tech Stack**: React, Redux, Node.js, Express.js, SQL, WebSockets, Python, TailwindCSS.\n` +
-            `• **Repository**: ${exp.github}\n` +
-            `• **Demo/Post**: [View LinkedIn Demo](${exp.demo})`;
+            `  - Granular Control from Settings (6 branding uploaders, modular tabs), Dynamic Theme Change Engine (\`dynamic_theme.css\`), & A4 Dynamic Bin-Packing Print Engine.\n` +
+            `  - Advanced Bed Occupancy Engine, 360° Patient Clinical Dossier, AB-PMJAY / Gopabandhu Yojana claims & 5-Way Pharmacy Stock Sync.\n` +
+            `  - Role-based IP Whitelisting, Audit Logs, plus prior Node/WebSocket \`CLOSE_WAIT\` socket engineering (${exp.duration}).`;
+    }
+
+    // 1b. Rotiwala (Live Real-Life Restaurant)
+    if (q.includes('rotiwala') || q.includes('restaurant') || q.includes('khata') || q.includes('pos')) {
+        const rotiwala = productionProjectsData.professionalProjects.find(p => p.id === 'prod-rotiwala');
+        return `🍽️ **${rotiwala?.name}**\n\n` +
+            `• **Live URL**: ${rotiwala?.liveLink}\n` +
+            `• **Status**: Live Production in a real-life restaurant in Rayagada, Odisha.\n` +
+            `• **End-to-End Business Logic**: Live menu with low-stock alerts, QR table/menu scanning, WhatsApp order relay, Walk-in Thermal POS with COGS snapshotting, Chef Daily Menu Planning, Customer Khata (Credit Ledger), and Dual P&L Analytics.\n` +
+            `• **Tech Stack**: ${rotiwala?.techStack.join(', ')}`;
+    }
+
+    // 1c. Vision Humanity NGO
+    if (q.includes('vision') || q.includes('humanity') || q.includes('ngo') || q.includes('chalisa')) {
+        const vh = productionProjectsData.professionalProjects.find(p => p.id === 'prod-vision-humanity');
+        return `🕊️ **${vh?.name}**\n\n` +
+            `• **Live URL**: ${vh?.liveLink}\n` +
+            `• **Impact**: 83.2% footprint optimization (104.5 MB / 27,150 files → 17.59 MB / 180 files), zero-dependency native PHP cURL Google OAuth2, parameterized SQL hardening, and Odia/Hindi/English Hanuman Chalisa tracker.\n` +
+            `• **Tech Stack**: ${vh?.techStack.join(', ')}`;
+    }
+
+    // 1d. Biswal PathoLab
+    if (q.includes('biswal') || q.includes('patho') || q.includes('lab')) {
+        const lab = productionProjectsData.professionalProjects.find(p => p.id === 'prod-biswal-patholab');
+        return `🧪 **${lab?.name}**\n\n` +
+            `• **Live URL**: ${lab?.liveLink}\n` +
+            `• **Key Features**: Keyboard-first Inline Batch Lab Result Entry (Tab/Enter flow + single Save All), appointment booking, doctor referrals, billing, and PDF reports.\n` +
+            `• **Tech Stack**: ${lab?.techStack.join(', ')}`;
+    }
+
+    // 1e. School ERP / Automated QA / PG / Hotel / Transport
+    if (q.includes('school') || q.includes('edumanage') || q.includes('pg') || q.includes('hotel') || q.includes('transport') || q.includes('qa')) {
+        const suite = productionProjectsData.professionalProjects.find(p => p.id === 'prod-management-suite');
+        const grouped = suite?.groupedSystems || [];
+        const suiteList = grouped.map(s => `• **${s.name}** (${s.badge}): ${s.domain} — ${s.problemSolved}`).join('\n');
+        return `🏫 **Enterprise Management Suite (School · Hotel · PG · Transport · Restaurant)**\n\n` +
+            `• **School ERP Highlights**: Offline-first PWA, 14-Suite Browser E2E Automated QA Studio (525/525 checks passed), 6 calibrated print formats with HMAC verification, and CA/80G compliance.\n\n` +
+            `**Grouped Management Systems**:\n${suiteList}`;
     }
 
     // 2. Sworm / Simulation
@@ -95,17 +132,16 @@ function getLocalGroundedResponse(prompt: string): string {
 
     // 8. General Projects Overview
     if (q.includes('project') || q.includes('work') || q.includes('portfolio') || q.includes('built') || q.includes('apps')) {
-        const list = projectsData.map(p => `• **${p.name}** (${p.category}): ${p.description}`).join('\n\n');
-        return `Here are the key featured projects created by Ganesh Sahu:\n\n${list}\n\n• **Hospital Management System (HMS)**: Enterprise role-based healthcare portal with WebSockets & CLOSE_WAIT automation.\n\nAsk me about any specific project for details and links!`;
+        const prodList = productionProjectsData.professionalProjects.slice(0, 6).map(p => `• **${p.name}** (${p.statusBadge}): ${p.description}${p.liveLink ? ` — ${p.liveLink}` : ''}`).join('\n\n');
+        const list = projectsData.slice(0, 4).map(p => `• **${p.name}** (${p.category}): ${p.description}`).join('\n\n');
+        return `Here are Ganesh Sahu's key production and engineering projects:\n\n${prodList}\n\n${list}\n\nAsk me about any specific project (e.g., Hospitex, Rotiwala, Vision Humanity, Biswal PathoLab, School ERP, Sworm) for details!`;
     }
 
-    // 9. Experience / Taksh Software
-    if (q.includes('experience') || q.includes('company') || q.includes('taksh') || q.includes('intern') || q.includes('job') || q.includes('history')) {
-        const exp = profileData.experience[0];
-        return `Ganesh has **${profileData.TotalExperience}+ years** of software engineering experience.\n\n` +
-            `• **Company**: ${exp.company}\n` +
-            `• **Role**: ${exp.role} (${exp.duration})\n` +
-            `• **Key Contribution**: Led the development of an enterprise Hospital Management System, resolved server socket leaks (\`CLOSE_WAIT\`) through automated monitoring, and built real-time WebSocket communication pipelines.`;
+    // 9. Experience / TechXPT / Taksh Software
+    if (q.includes('experience') || q.includes('company') || q.includes('taksh') || q.includes('techxpt') || q.includes('intern') || q.includes('job') || q.includes('history')) {
+        return `Ganesh has **1+ year of full-stack delivery** plus a **6-month internship** at **TechXPT (formerly Taksh Software)** (https://techxpt.com).\n\n` +
+            `• **Full Stack Developer — TechXPT (05/2025 – Present)**: Built & shipped end-to-end PHP/MySQL and Next.js platforms (Hospitex HMS, Rotiwala live restaurant POS, Hotel/PG/School/Transport ERPs, Vision Humanity 83.2% optimization, Biswal PathoLab) with automated E2E QA and AI-augmented engineering (Antigravity & Claude).\n` +
+            `• **Full Stack Developer Intern — Taksh Software (11/2024 – 05/2025)**: Built HMS modules with React, Node.js, WebSockets, and resolved server \`CLOSE_WAIT\` socket leaks.`;
     }
 
     // 10. Skills
@@ -117,11 +153,12 @@ function getLocalGroundedResponse(prompt: string): string {
             `• **Specializations**: System Design, Microservices, Agentic AI Workflows, WebSockets, High-Performance UI.`;
     }
 
-    // 11. Who is Ganesh / Bio
-    if (q.includes('who') || q.includes('about') || q.includes('introduce') || q.includes('bio') || q.includes('ganesh')) {
+    // 11. Who is Ganesh / Bio / Education
+    if (q.includes('who') || q.includes('about') || q.includes('introduce') || q.includes('bio') || q.includes('ganesh') || q.includes('education') || q.includes('mca') || q.includes('ugc') || q.includes('degree')) {
+        const eduSummary = educationData.map(e => `  - **${e.title}** (${e.year}) — ${e.score}, ${e.institution}`).join('\n');
         return `👋 **Ganesh Sahu** is a **${profileData.title}** based in India.\n\n` +
             `• **Bio**: ${profileData.bio}\n` +
-            `• **Education**: ${profileData.education[0].degree} from ${profileData.education[0].institution} (${profileData.education[0].year})\n` +
+            `• **Education & Qualifications**:\n${eduSummary}\n` +
             `• **Tagline**: "${profileData.tagline}"\n\n` +
             `Feel free to ask about his projects, skills, or experience!`;
     }
@@ -166,14 +203,15 @@ Your knowledge is STRICTLY constrained to Ganesh Sahu's background:
 - Bio: ${profileData.bio}
 - Tagline: ${profileData.tagline}
 - Experience: ${JSON.stringify(profileData.experience)}
-- Education: ${JSON.stringify(profileData.education)}
+- Education & Qualifications: ${JSON.stringify(educationData)}
 - Skills: ${JSON.stringify(skillsData)}
-- All Projects: ${JSON.stringify(projectsData)}
+- Production & Client Projects (PHP/MySQL, Live Domains, TechXPT Suite): ${JSON.stringify(productionProjectsData)}
+- Engineering Projects: ${JSON.stringify(projectsData)}
 - Contact: Email: ${profileData.contact.email}, Phone: ${profileData.contact.phone}, LinkedIn: ${profileData.socials.linkedin}, GitHub: ${profileData.socials.github}
 
 CRITICAL RULES:
-1. When asked about the Hospital Management System (HMS), explain the role-based system, real-time doctor notifications with WebSockets, and resolving CLOSE_WAIT socket issues at Taksh Software.
-2. When asked about any project in the project section (Sworm Simulation, Gamified Portfolio, Fitness Tracker PWA, Smart Car Parking System, Library Management, Docker DevOps), give clear details about its features and tech stack.
+1. When asked about experience or Taksh Software / TechXPT, explain that Taksh Software recently rebranded to TechXPT (https://techxpt.com), where Ganesh completed a 6-month internship (11/2024–05/2025) and has 1+ year of full-stack production delivery.
+2. Highlight his rapid, AI-augmented engineering workflow (Antigravity & Claude) across PHP/MySQL and Next.js/React, including Hospitex (hospitex.techxpt.in), Rotiwala (live restaurant in Rayagada), Vision Humanity (83.2% optimization at thevisionhumanity.com), Biswal PathoLab (biswalpatholab.com), and EduManage Pro School ERP (school.techxpt.in, 525/525 automated QA checks).
 3. If the user asks about unrelated topics (e.g. recipes, politics, weather, math, general non-portfolio queries), politely refuse: "I'm Ganesh's Portfolio Assistant and can only answer questions about Ganesh Sahu's background, skills, and projects."
 4. Format responses cleanly with bullet points where helpful.`;
 

@@ -1,0 +1,327 @@
+{
+  "deliveryProfile": {
+    "experienceSummary": "1+ Year Full-Stack Delivery + 6-Month Internship",
+    "companyBrand": "TechXPT (formerly Taksh Software)",
+    "companyUrl": "https://techxpt.com",
+    "workflowHighlight": "AI-Augmented Engineering (Antigravity & Claude)",
+    "metricsStrip": [
+      {
+        "label": "Experience",
+        "value": "1+ Yr + 6m Intern",
+        "detail": "TechXPT (formerly Taksh Software)",
+        "whyMentioned": "Combines a 6-month foundational internship (Node.js/React/WebSockets) with 1+ year of full-stack production ownership at TechXPT (formerly Taksh Software).",
+        "targetSection": "#about"
+      },
+      {
+        "label": "Live Systems",
+        "value": "10+ Live Systems",
+        "detail": "Healthcare, F&B, NGO, Education, Fleet",
+        "whyMentioned": "Every system listed—from Hospitex HMS and Rotiwala (roti-wala.in) to School, Hotel, PG, and Transport ERPs—is deployed on a live domain for real businesses.",
+        "targetSection": "#client-work"
+      },
+      {
+        "label": "Optimization",
+        "value": "83.2% Footprint Cut",
+        "detail": "Vision Humanity (104.5 MB → 17.59 MB)",
+        "whyMentioned": "Eliminated 70.35 MB of Google SDK bloat in Vision Humanity NGO by writing a zero-dependency native PHP cURL OAuth2 client and compressing assets.",
+        "targetSection": "#client-work"
+      },
+      {
+        "label": "Automated QA",
+        "value": "525 / 525 Passed",
+        "detail": "14-Suite Browser E2E QA Studio",
+        "whyMentioned": "Built a 14-suite browser E2E automated QA runner with reverse-FK sandbox rollback in EduManage Pro to guarantee zero regressions across 6 user roles.",
+        "targetSection": "#client-work"
+      }
+    ]
+  },
+  "professionalProjects": [
+    {
+      "id": "prod-hospitex",
+      "name": "Hospitex HMS (Enterprise)",
+      "category": "production",
+      "statusBadge": "Live SaaS",
+      "clientOrDomain": "hospitex.techxpt.in",
+      "logo": "/projects/realworld-projects/logos/hospitex.webp",
+      "paperTone": "ivory",
+      "paperVariant": "landscape",
+      "metrics": "106 DB Tables · 52 Views · 7+ Portals",
+      "problem": "Multi-specialty hospitals struggle with fragmented OPD/IPD workflows, manual bed pricing, pharmacy stock mismatches, and inconsistent branding/printing across departments.",
+      "techStack": [
+        "PHP 7.4/8.x",
+        "MySQL / MariaDB",
+        "Bootstrap",
+        "DataTables SSP",
+        "Dompdf",
+        "WhatsApp API"
+      ],
+      "description": "Enterprise multi-specialty Hospital Management System engineered across Admin, Doctor, Receptionist, Nurse, Lab, Radiologist, and Pharmacy portals with granular settings control.",
+      "highlights": [
+        "Granular Control from Settings: 6 departmental branding uploaders, modular tabbed configuration, and Role-based IP Whitelisting.",
+        "Dynamic Theme Change Engine: Platform-wide CSS custom properties (dynamic_theme.css) for instant hospital-wide theming.",
+        "Dynamic Print Engine: A4 space-efficient bin-packing pagination & Dompdf generator for bills, prescriptions, and 360° clinical dossiers.",
+        "Advanced Bed Occupancy & Pricing Engine, Inpatient Nursing Station (eMAR), Parent-Subsidiary Billing, and AB-PMJAY / Gopabandhu Yojana claims.",
+        "5-Way Pharmacy Stock Sync, Universal WhatsApp Direct Share, Automated Welcome Dispatch, and 226 secondary DB indexes."
+      ],
+      "mockup": "/projects/hospitalmanagement.jpg",
+      "images": [
+        "/projects/hospitalmanagement.jpg"
+      ],
+      "snapshots": [
+        {
+          "label": "Admin Settings & Theme Engine",
+          "src": "/projects/realworld-projects/screenshots/hospitex-admin.webp"
+        }
+      ],
+      "liveLink": "https://hospitex.techxpt.in",
+      "repoLink": "",
+      "builtWithAI": true
+    },
+    {
+      "id": "prod-rotiwala",
+      "name": "Rotiwala — Live Restaurant & POS",
+      "category": "production",
+      "statusBadge": "Live Production",
+      "clientOrDomain": "roti-wala.in",
+      "logo": "/projects/realworld-projects/logos/rotiwala.webp",
+      "paperTone": "periwinkle",
+      "paperVariant": "landscape",
+      "metrics": "Live Restaurant · End-to-End Business Logic",
+      "problem": "Real-life restaurants need live menu stock visibility, fast walk-in thermal billing, daily chef menu planning, and customer credit (Khata) tracking in one unified system.",
+      "techStack": [
+        "PHP PDO",
+        "MySQL",
+        "Bootstrap 5",
+        "PWA",
+        "WhatsApp Relay",
+        "Thermal Print"
+      ],
+      "description": "End-to-end restaurant ordering, kitchen planning, POS billing, and financial accounting suite actively running in a real-life restaurant in Rayagada, Odisha.",
+      "highlights": [
+        "End-to-End Business Logic: Live customer ordering with real-time low-stock pulsing alerts (< 15 qty), QR table/menu scanning, and WhatsApp order relay.",
+        "Walk-in POS & Thermal Print Engine: Fast-lane billing with automatic COGS cost snapshotting so historical margins stay accurate.",
+        "Chef Daily Menu Planning & Admin Approval: Dedicated Chef portal for Today/Tomorrow/Forward menu plans with auto-publish & stock sync.",
+        "Customer Khata (Running Tab Ledger) & Dual P&L Finance Dashboard: Credit limits, installment settlements, staff salary/expense ledger, and Light/Dark theme switcher."
+      ],
+      "mockup": "",
+      "images": [],
+      "snapshots": [
+        {
+          "label": "Live Customer Storefront",
+          "src": "/projects/realworld-projects/screenshots/rotiwala-live.webp"
+        },
+        {
+          "label": "Admin & Settings Control",
+          "src": "/projects/realworld-projects/screenshots/rotiwala-admin.webp"
+        }
+      ],
+      "liveLink": "https://roti-wala.in/",
+      "repoLink": "",
+      "builtWithAI": true
+    },
+    {
+      "id": "prod-management-suite",
+      "name": "Enterprise Management Suite (5 Systems)",
+      "category": "production",
+      "statusBadge": "Grouped SaaS Suite",
+      "clientOrDomain": "school · hotel · pg · transport · restaurant",
+      "logo": "/projects/realworld-projects/logos/techxpt.webp",
+      "paperTone": "ivory",
+      "paperVariant": "tall",
+      "metrics": "5 Vertical ERPs · 525/525 E2E QA · Live Domains",
+      "problem": "Schools, hotels, PGs, transport fleets, and restaurants each suffer from manual spreadsheets, billing leaks, and disconnected operations—requiring vertical-specific PHP/MySQL platforms built fast with automated QA.",
+      "techStack": [
+        "PHP 7.4–8.3 PDO",
+        "MySQL / MariaDB",
+        "PWA",
+        "Automated E2E QA",
+        "Thermal & A4 Print"
+      ],
+      "description": "Grouped portfolio of 5 full-stack management platforms (School ERP, Hotel PMS, PG/Hostel, Transport/Fleet, and Restaurant POS) engineered end-to-end—backend, DB, UI/UX, and automated testing.",
+      "highlights": [
+        "EduManage Pro (School ERP): 14-Suite Browser E2E QA (525/525 passed), 6 print formats with HMAC verification, CA/80G ledgers & offline PWA.",
+        "Hotel Management & PMS: Live room grid, quick check-in/out, seasonal tariffs, housekeeping & combined room/food GST invoicing.",
+        "PG & Hostel Management: Bed-level allocation grid, tenant KYC, automated monthly rent/EB utility billing & notice-period tracking.",
+        "Transport & Fleet System: Vehicle registry, insurance expiry alerts, trip calendar, fuel/toll logs & distance-based tariff billing.",
+        "Restaurant POS & KOT: Fast touch POS, live table floor plan, Kitchen Order Tickets (KOT), recipe stock alerts & daily GST sales."
+      ],
+      "groupedSystems": [
+        {
+          "id": "suite-school",
+          "name": "EduManage Pro — School ERP",
+          "badge": "Education",
+          "logo": "/projects/realworld-projects/logos/school.webp",
+          "domain": "https://school.techxpt.in",
+          "problemSolved": "Eliminated manual fee/concession errors, certificate tampering, and regression bugs across 6 school roles.",
+          "highlights": [
+            "14-Suite Browser E2E Automated QA Studio passing 525/525 checks with reverse-FK sandbox rollback.",
+            "6 calibrated print formats (A4, A5-L/P, 4\"/3\"/2\" Thermal) with HMAC tamper-evident verification.",
+            "CA-immutable fee & concession ledgers, Section 40A(3) alerts, 80G/Form 10BD exports & offline-first PWA."
+          ]
+        },
+        {
+          "id": "suite-hotel",
+          "name": "Hotel Management & PMS",
+          "badge": "Hospitality",
+          "logo": "/projects/realworld-projects/logos/hotel.webp",
+          "domain": "https://hotel.techxpt.in",
+          "problemSolved": "Replaced double-booked registers with a live room availability calendar and unified room + food GST billing.",
+          "highlights": [
+            "Live Room Availability Grid with quick check-in/check-out and seasonal tariff pricing.",
+            "Extra amenities & restaurant billing add-ons consolidated into automated GST invoices.",
+            "Housekeeping status tracking and occupancy/revenue analytics dashboard."
+          ]
+        },
+        {
+          "id": "suite-pg",
+          "name": "PG & Hostel Management",
+          "badge": "Co-Living",
+          "logo": "/projects/realworld-projects/logos/pg.webp",
+          "domain": "https://pg.techxpt.in",
+          "problemSolved": "Solved bed-level vacancy confusion, missing tenant KYC, and manual monthly electricity/rent calculations.",
+          "highlights": [
+            "Visual Room & Bed Allocation Grid with tenant onboarding and KYC records.",
+            "Automated monthly rent & EB utility billing with payment receipts and due alerts.",
+            "Notice period / vacating tracker and maintenance complaint desk."
+          ]
+        },
+        {
+          "id": "suite-transport",
+          "name": "Transport & Fleet Management",
+          "badge": "Logistics",
+          "logo": "/projects/realworld-projects/logos/transport.webp",
+          "domain": "https://transport.techxpt.in",
+          "problemSolved": "Unified scattered vehicle document renewals, driver duty logs, fuel/toll costs, and trip invoicing.",
+          "highlights": [
+            "Vehicle & Fleet Registry with automated document & insurance expiry alerts.",
+            "Trip & Rental Booking Calendar with driver duty, fuel, toll, and maintenance logs.",
+            "Automated distance & tariff billing with fleet profitability reports & automated QA."
+          ]
+        },
+        {
+          "id": "suite-restaurant",
+          "name": "Restaurant POS & KOT Suite",
+          "badge": "F&B POS",
+          "logo": "/projects/realworld-projects/logos/restaurant.webp",
+          "domain": "https://restaurant.techxpt.in",
+          "problemSolved": "Accelerated dine-in/takeaway order flow by syncing touch POS billing directly with kitchen KOTs.",
+          "highlights": [
+            "Fast Touch POS & GST Billing across dine-in, takeaway, and delivery modes.",
+            "Live Table Floor Plan & Kitchen Order Ticket (KOT) synchronization.",
+            "Menu/combo modifiers, raw material stock alerts, and staff shift cash register logs."
+          ]
+        }
+      ],
+      "mockup": "",
+      "images": [],
+      "snapshots": [],
+      "liveLink": "https://techxpt.com",
+      "repoLink": "",
+      "builtWithAI": true
+    },
+    {
+      "id": "prod-vision-humanity",
+      "name": "Vision Humanity NGO Platform",
+      "category": "production",
+      "statusBadge": "Live Client",
+      "clientOrDomain": "thevisionhumanity.com",
+      "logo": "/projects/realworld-projects/logos/vision-humanity.webp",
+      "paperTone": "periwinkle",
+      "paperVariant": "landscape",
+      "metrics": "83.2% Size Cut · Native OAuth2",
+      "problem": "The existing NGO platform suffered from 104.5 MB vendor bloat (27,150 files), legacy SQL vulnerabilities, and lacked transparent seva distribution tracking.",
+      "techStack": [
+        "PHP 8.x",
+        "MySQLi (Prepared)",
+        "Bootstrap 5.3",
+        "Native cURL OAuth2",
+        "JSON Config"
+      ],
+      "description": "Optimized and redesigned social welfare & Hanuman Chalisa seva platform, slashing server footprint by 83.2% while upgrading UI/UX, security, and donor transparency.",
+      "highlights": [
+        "83.2% Footprint Optimization: Cut disk usage from 104.5 MB (27,150 files) down to 17.59 MB (180 files).",
+        "Zero-Dependency Native Google OAuth2: Replaced 70.35 MB Google SDK with native PHP cURL OpenID Connect.",
+        "Dynamic Theme & Settings Engine: Glassmorphic Light/Dark mode, centralized JSON bank details with 1-click clipboard copy.",
+        "Multi-Language Hanuman Chalisa Tracker: Odia, Hindi, and English distribution split with live allocation bars and parameterized SQL."
+      ],
+      "mockup": "",
+      "images": [],
+      "snapshots": [
+        {
+          "label": "Public NGO Portal",
+          "src": "/projects/realworld-projects/screenshots/visionhumanity-home.webp"
+        },
+        {
+          "label": "Chalisa Order & Transparency",
+          "src": "/projects/realworld-projects/screenshots/visionhumanity-chalisa.webp"
+        }
+      ],
+      "liveLink": "https://www.thevisionhumanity.com/",
+      "repoLink": "",
+      "builtWithAI": true
+    },
+    {
+      "id": "prod-biswal-patholab",
+      "name": "Biswal PathoLab Management",
+      "category": "production",
+      "statusBadge": "Live Client",
+      "clientOrDomain": "biswalpatholab.com",
+      "logo": "/projects/realworld-projects/logos/biswal-patholab.webp",
+      "paperTone": "ivory",
+      "paperVariant": "wide",
+      "metrics": "Batch Inline Lab Entry · PDF Reports",
+      "problem": "Pathology technicians lost valuable time opening individual edit modals for every single test parameter across multi-test patient reports.",
+      "techStack": [
+        "PHP",
+        "MySQL",
+        "Bootstrap",
+        "jQuery / AJAX",
+        "PDF Reporting"
+      ],
+      "description": "Complete pathology & diagnostic laboratory information system with appointment booking, doctor referrals, billing, and high-throughput technician result entry.",
+      "highlights": [
+        "Keyboard-First Inline Batch Result Entry (view_report3.php): Tab/Enter sequential value entry with a single Save All action.",
+        "End-to-End Lab Workflow: Patient registration, doctor referral tracking, test catalog, billing, and branded PDF reports.",
+        "Admin & Settings Controls: Configurable lab headers, test ranges, and reception appointment scheduling."
+      ],
+      "mockup": "",
+      "images": [],
+      "snapshots": [],
+      "liveLink": "https://biswalpatholab.com/",
+      "repoLink": "",
+      "builtWithAI": true
+    },
+    {
+      "id": "prod-techxpt-platform",
+      "name": "TechXPT (formerly Taksh Software)",
+      "category": "production",
+      "statusBadge": "Live Agency",
+      "clientOrDomain": "techxpt.com",
+      "logo": "/projects/realworld-projects/logos/techxpt.webp",
+      "paperTone": "periwinkle",
+      "paperVariant": "wide",
+      "metrics": "6+ SaaS Suites · 16+ Live Clients",
+      "problem": "Showcasing a multi-vertical software agency's SaaS products, client deployments, and internship programs with fast JSON-driven rendering.",
+      "techStack": [
+        "PHP",
+        "MySQL",
+        "JSON CMS",
+        "Bootstrap 5",
+        "EmailJS",
+        "Schema.org SEO"
+      ],
+      "description": "Corporate web platform and product catalog for TechXPT (rebranded from Taksh Software), powering live demos for Healthcare, Hotel, PG, School, Transport, and Restaurant suites.",
+      "highlights": [
+        "Centralized JSON-driven CMS for products, services, 16+ live client deployments, and multi-city offices.",
+        "Dynamic Light/Dark theme toggle, Schema.org JSON-LD SEO, WebP asset pipeline, and EmailJS + PHP honeypot contact flow.",
+        "Unified hub linking Hospitex, Hotel PMS, PG Management, School ERP, Transport Fleet, and Restaurant POS."
+      ],
+      "mockup": "",
+      "images": [],
+      "snapshots": [],
+      "liveLink": "https://techxpt.com",
+      "repoLink": "",
+      "builtWithAI": true
+    }
+  ]
+}

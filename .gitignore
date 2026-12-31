@@ -44,3 +44,11 @@ next-env.d.ts
 public.zip
 *.zip
 issue*.txt
+
+# reference project
+/reference/
+/reference projects/
+/reference images/
+
+/reference images/
+.data/

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ganesh-sahuP0108
 
 Sitemap: https://ganeshsahu.com/sitemap.xml

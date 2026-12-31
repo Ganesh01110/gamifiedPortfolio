@@ -107,7 +107,7 @@ export default function Home() {
                   <p className="text-gray-300 mb-6">
                     Embark on an interactive journey through skills and projects. Choose your character and battle through challenges!
                   </p>
-                  <Button variant={(themeData.cards.gamifiedCard.buttonVariant as any) || "neon-cyan"}>Start the Adventure</Button>
+                  <Button variant={(themeData.cards.gamifiedCard.buttonVariant as React.ComponentProps<typeof Button>['variant']) || "neon-cyan"}>Start the Adventure</Button>
                 </div>
               </motion.div>
             </div>

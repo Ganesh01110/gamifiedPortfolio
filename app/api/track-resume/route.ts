@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { recordVisit } from '@/src/lib/visitStore';
 
 export async function POST(req: NextRequest) {
     try {
@@ -9,6 +10,9 @@ export async function POST(req: NextRequest) {
         const timestamp = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
 
         console.log(`[ResumeTrack] Resume button clicked by visitor at ${timestamp} | IP: ${forwardedFor} | UA: ${userAgent}`);
+
+        // Log into persistent visit analytics store as well
+        await recordVisit(req, 'resume_click', '/resume').catch(() => {});
 
         // 1. Send Email Notification via Resend if configured
         if (process.env.RESEND_API_KEY) {
